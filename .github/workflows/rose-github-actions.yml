@@ -93,7 +93,7 @@ jobs:
 
       - name: Start Rose
         env:
-          GPU_MODE: guest # no GPU on a runner -> SwiftShader software rendering
+          GPU_MODE: guest # overridden below if /dev/dri is present
           NDK_IMAGE: "erstt/redroid:13.0.0_ndk_ChromeOS"
           SESSION_MEMORY_MB: "5120"
           SESSION_CPUS: "2"
@@ -111,6 +111,7 @@ jobs:
           CACHE_MB: "4096"
           SCRCPY_VERSION: "3.1"
         run: |
+          if [ -e /dev/dri ]; then echo "GPU present -> host mode"; export GPU_MODE=host; else echo "no /dev/dri -> guest (SwiftShader) mode"; fi
           nohup node server/index.js > rose.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS -o /dev/null http://localhost:8080/; then echo "rose up"; break; fi
