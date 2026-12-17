@@ -3,8 +3,10 @@
     "id": "roblox",
     "title": "Roblox",
     "category": "Game",
-    "apkUrl": "https://d.apkpure.com/b/XAPK/com.roblox.client?versionCode=25104&nc=arm64-v8a&sv=31#asset=ddf9b60",
-    "translator": "ndk",
+    "apkUrl": "https://rbxoffsets.com/download/android/2.738.1397",
+    "apkName": "roblox.apk",
+    "sha256": "bbe00ae306cc251c4ea55b7a932d9c524ecb0d6d9203c2a6161bcf0fae792742",
+    "size": 229466269,
     "memoryMb": 4096,
     "cpus": 4,
     "addedAt": 1734432000000
