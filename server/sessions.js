@@ -133,6 +133,15 @@ class Session extends EventEmitter {
     });
     this.container = container;
     await container.start();
+    // Connect adb by the container's IP. Docker's embedded DNS is not always available on the
+    // network this Rose uses ("Temporary failure in name resolution"), which would otherwise make
+    // every session time out at "Android did not boot".
+    const info = await container.inspect();
+    const nets = info?.NetworkSettings?.Networks || {};
+    const net = nets[config.network] || Object.values(nets)[0];
+    const ip = net?.IPAddress;
+    if (!ip) throw new Error('session container has no IP address');
+    this.adb = new Adb(`${ip}:5555`);
     await this.adb.waitForBoot(config.bootTimeoutSec);
     await this.adb.optimize();
     for (const apk of config.defaultApks) await this.installApk(path.join(config.apkDir, path.basename(apk)));

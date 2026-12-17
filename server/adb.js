@@ -67,14 +67,17 @@ export class Adb {
 
   async waitForBoot(timeoutSec) {
     const deadline = Date.now() + timeoutSec * 1000;
+    let lastErr = '';
     while (Date.now() < deadline) {
       try {
         await this.connect();
-        if ((await this.shell('getprop sys.boot_completed', { timeout: 5000 })) === '1') return;
-      } catch { /* not up yet */ }
+        const prop = await this.shell('getprop sys.boot_completed', { timeout: 5000 });
+        if (prop === '1') return;
+        lastErr = `boot_completed='${prop}'`;
+      } catch (e) { lastErr = e.message; }
       await sleep(1000);
     }
-    throw new Error(`Android did not boot within ${timeoutSec}s`);
+    throw new Error(`Android did not boot within ${timeoutSec}s (last: ${lastErr})`);
   }
 
   async listThirdPartyPackages() {
