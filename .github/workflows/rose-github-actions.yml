@@ -104,14 +104,15 @@ jobs:
           SESSION_WIDTH: "540"
           SESSION_HEIGHT: "960"
           SESSION_DPI: "240"
-          SESSION_FPS: "60"
+          SESSION_FPS: "30"
           STREAM_BITRATE: "3000000"
           STREAM_MAX_SIZE: "720"
           STREAM_MAX_FPS: "60"
           CACHE_MB: "4096"
           SCRCPY_VERSION: "3.1"
         run: |
-          if [ -e /dev/dri ]; then echo "GPU present -> host mode"; export GPU_MODE=host; else echo "no /dev/dri -> guest (SwiftShader) mode"; fi
+          echo "forcing guest (SwiftShader) mode for stability"
+          export GPU_MODE=guest
           nohup node server/index.js > rose.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS -o /dev/null http://localhost:8080/; then echo "rose up"; break; fi
