@@ -342,6 +342,7 @@ class Session extends EventEmitter {
 
   /** A launch is starting (index.js): don't count its stop/start as the game leaving. */
   clearGame() {
+    if (this.watch?.exitTimer) clearTimeout(this.watch.exitTimer);
     this.watch = null;
   }
 
@@ -393,6 +394,15 @@ class Session extends EventEmitter {
   gameExited(w) {
     w.exited = true;
     this.tell({ t: 'game', state: 'exited' });
+    // Free the rig if the player doesn't relaunch: a crashed session must not block the queue forever.
+    clearTimeout(w.exitTimer);
+    w.exitTimer = setTimeout(() => {
+      if (this.watch === w && w.exited && this.state === 'active') {
+        log(`session ${this.id}: Roblox exited and was not relaunched; ending session to free the rig`);
+        this.emit('dead');
+      }
+    }, 120_000);
+    w.exitTimer.unref();
   }
 
   /** The player asked to restart the game after it closed ({t:'relaunch'}): relaunch and re-arm. */
@@ -400,6 +410,7 @@ class Session extends EventEmitter {
     for (let t = 0; this.checking && t < 100; t++) await new Promise(r => setTimeout(r, 200));   // a check or restart is running
     const w = this.watch;
     if (!w) return this.tell({ t: 'game', state: 'exited' });   // nothing to start: keep the "closed" screen
+    if (w.exitTimer) { clearTimeout(w.exitTimer); w.exitTimer = null; }
     if (!w.exited || this.state !== 'active') return;   // only after it closed: never restart a running game
     if (this.checking) return this.tell({ t: 'game', state: 'exited' });   // still busy: the player can retry
     this.checking = true;
@@ -500,6 +511,7 @@ class Session extends EventEmitter {
     grown.delete(this);
     clearTimeout(this.hiddenTimer);
     clearInterval(this.watchTimer);
+    if (this.watch?.exitTimer) clearTimeout(this.watch.exitTimer);
     this.watch = null;
     for (const ws of this.viewers) ws.close(1000, 'session ended');
     await this.scrcpy?.stop().catch(() => {});
