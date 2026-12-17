@@ -94,7 +94,7 @@ jobs:
       - name: Start Rose
         env:
           GPU_MODE: guest # no GPU on a runner -> SwiftShader software rendering
-          NDK_IMAGE: "erstt/redroid:12.0.0_ndk_ChromeOS"
+          NDK_IMAGE: "erstt/redroid:13.0.0_ndk_ChromeOS"
           SESSION_MEMORY_MB: "3072"
           SESSION_CPUS: "3"
           BOOT_TIMEOUT_SEC: "300" # 120 default is tight for a 4-vCPU runner under SwiftShader
@@ -112,6 +112,11 @@ jobs:
             sleep 2
           done
           tail -n 20 rose.log || true
+
+      - name: Debug Roblox play
+        run: |
+          set -x
+          python3 scripts/debug_roblox_play.py
 
       - name: Public HTTPS link (Cloudflare quick tunnel, no account)
         run: |
