@@ -50,4 +50,3 @@ subprocess.run(["adb", "-s", ip + ":5555", "shell", "logcat", "-d", "-t", "120"]
 # cleanup
 request("DELETE", BASE + "/api/sessions/" + sid)
 print("done")
-PY
