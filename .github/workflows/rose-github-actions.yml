@@ -113,6 +113,11 @@ jobs:
           done
           tail -n 20 rose.log || true
 
+      - name: Debug Roblox play
+        run: |
+          set -x
+          python3 scripts/debug_roblox_play.py
+
       - name: Public HTTPS link (Cloudflare quick tunnel, no account)
         run: |
           curl -fsSL -o cloudflared \
