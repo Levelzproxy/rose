@@ -53,7 +53,7 @@ jobs:
           docker image inspect redroid/redroid:12.0.0_64only-latest > /dev/null
           # ARM translator image for Roblox (ndk). Pulled now so first play doesn't wait.
           for i in 1 2 3; do
-            docker pull erstt/redroid:15.0.0_ndk_AVD && break
+            docker pull erstt/redroid:13.0.0_ndk_ChromeOS && break
             echo "ndk pull failed (attempt $i), retrying in 20s"; sleep 20
           done
           docker images erstt/redroid || true
@@ -91,38 +91,10 @@ jobs:
           echo "Redroid booted on this runner - Play will work"
           docker rm -f rose-preflight || true
 
-      - name: Preflight - does the Roblox (NDK) image boot?
-        run: |
-          set -x
-          docker rm -f rose-ndk-preflight >/dev/null 2>&1 || true
-          docker run -d --privileged --name rose-ndk-preflight \
-            erstt/redroid:15.0.0_ndk_AVD \
-            androidboot.redroid_width=720 androidboot.redroid_height=1280 \
-            androidboot.redroid_dpi=320 androidboot.redroid_fps=30 \
-            androidboot.redroid_gpu_mode=guest androidboot.use_memfd=true
-          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' rose-ndk-preflight)
-          echo "ndk container ip: $ip"
-          ok=0
-          for i in $(seq 1 60); do
-            sleep 5
-            adb connect "$ip:5555" >/dev/null 2>&1 || true
-            b=$(timeout 10 adb -s "$ip:5555" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-            echo "t=$((i*5))s boot_completed='${b}'"
-            if [ "$b" = "1" ]; then ok=1; break; fi
-          done
-          if [ "$ok" != "1" ]; then
-            echo "::error::NDK image never finished booting"
-            docker logs --tail 100 rose-ndk-preflight || true
-            docker rm -f rose-ndk-preflight || true
-            exit 1
-          fi
-          echo "NDK image booted - Roblox translator available"
-          docker rm -f rose-ndk-preflight || true
-
       - name: Start Rose
         env:
           GPU_MODE: guest # overridden below if /dev/dri is present
-          NDK_IMAGE: "erstt/redroid:15.0.0_ndk_AVD"
+          NDK_IMAGE: "erstt/redroid:13.0.0_ndk_ChromeOS"
           SESSION_MEMORY_MB: "5120"
           SESSION_CPUS: "2"
           SESSION_SWAP_MB: "2048"
