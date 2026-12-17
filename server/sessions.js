@@ -43,8 +43,8 @@ async function dockerExec(container, cmd, timeoutMs = 30_000) {
   return (await exec.inspect()).ExitCode;
 }
 
-const WATCH_MS = 2000;               // game watchdog: how often to look whether the game is still in front
-const REEXIT_MS = 60_000;            // left again this soon after an automatic restart: stop restarting
+const WATCH_MS = 3000;               // game watchdog: how often to look whether the game is still in front
+const REEXIT_MS = 90_000;            // left again this soon after an automatic restart: stop restarting
 const QUEUE_STALE_MS = 90_000;     // a waiting page that has not polled this long left (background tabs poll slowly)
 const QUEUE_MAX = 200;
 const HIDDEN_THROTTLE_MS = 15_000;   // all viewers hidden this long: slow the session down
@@ -367,7 +367,7 @@ class Session extends EventEmitter {
       // Nothing resumed at all (no home exists, so Back past the game's root ends up there) is,
       // once it lasts two checks in a row (it is also briefly true between two activities).
       w.blank = alive && !top ? w.blank + 1 : 0;
-      if (alive && !isHome(top) && w.blank < 2) return;
+      if (alive && !isHome(top) && w.blank < 4) return;
       log(`session ${this.id}: ${w.pkg} left the front (${alive ? `${top ? top.pkg : 'nothing'} resumed` : 'process died'})`);
       if (w.restartedAt && Date.now() - w.restartedAt < REEXIT_MS) return this.gameExited(w);
       w.restartedAt = Date.now();
