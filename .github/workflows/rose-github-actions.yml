@@ -95,7 +95,7 @@ jobs:
         env:
           GPU_MODE: guest # no GPU on a runner -> SwiftShader software rendering
           NDK_IMAGE: "erstt/redroid:13.0.0_ndk_ChromeOS"
-          SESSION_MEMORY_MB: "4096"
+          SESSION_MEMORY_MB: "5120"
           SESSION_CPUS: "2"
           SESSION_SWAP_MB: "2048"
           BOOT_TIMEOUT_SEC: "300" # 120 default is tight for a 2-vCPU runner under SwiftShader
@@ -104,10 +104,10 @@ jobs:
           SESSION_WIDTH: "540"
           SESSION_HEIGHT: "960"
           SESSION_DPI: "240"
-          SESSION_FPS: "30"
-          STREAM_BITRATE: "2000000"
+          SESSION_FPS: "60"
+          STREAM_BITRATE: "3000000"
           STREAM_MAX_SIZE: "720"
-          STREAM_MAX_FPS: "30"
+          STREAM_MAX_FPS: "60"
           CACHE_MB: "4096"
           SCRCPY_VERSION: "3.1"
         run: |

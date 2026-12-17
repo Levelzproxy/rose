@@ -43,7 +43,7 @@ async function dockerExec(container, cmd, timeoutMs = 30_000) {
   return (await exec.inspect()).ExitCode;
 }
 
-const WATCH_MS = 3000;               // game watchdog: how often to look whether the game is still in front
+const WATCH_MS = 4000;               // game watchdog: how often to look whether the game is still in front
 const REEXIT_MS = 90_000;            // left again this soon after an automatic restart: stop restarting
 const QUEUE_STALE_MS = 90_000;     // a waiting page that has not polled this long left (background tabs poll slowly)
 const QUEUE_MAX = 200;
